@@ -1,4 +1,4 @@
-name: ERLite octeon-flowtable on OpenWrt 25.12.7
+name: ERLite octeon-flowtable on OpenWrt main (6.18)
 on: workflow_dispatch
 
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - name: Clone sources
         run: |
           git clone https://github.com/packerlschupfer/octeon-flowtable
-          git clone -b v25.12.7 https://github.com/openwrt/openwrt
+          git clone https://github.com/openwrt/openwrt
 
       - name: Feeds, patch and config
         working-directory: openwrt
@@ -27,8 +27,8 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
           ./scripts/feeds install -p flowoffload kmod-octeon-flowtable
-          cp "$REPO/src/staging-patches/120-octeon-flowtable-hooks.patch" target/linux/octeon/patches-6.12/
-          sed 's/config-6\.18/config-6.12/' "$REPO/ci/apply-target-tweaks.sh" | sh -s -- "$PWD"
+          cp "$REPO/src/staging-patches/120-octeon-flowtable-hooks.patch" target/linux/octeon/patches-6.18/
+          sh "$REPO/ci/apply-target-tweaks.sh" "$PWD"
           cp "$REPO/ci/config-router.seed" .config
           make defconfig
           grep -q '^CONFIG_PACKAGE_kmod-octeon-flowtable=y' .config
@@ -42,6 +42,6 @@ jobs:
       - name: Upload image
         uses: actions/upload-artifact@v4
         with:
-          name: erlite-25.12.7-router
+          name: erlite-main-router
           path: openwrt/bin/targets/octeon/generic/
           if-no-files-found: error
